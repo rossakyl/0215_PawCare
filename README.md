@@ -14,3 +14,8 @@ Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack
 - Menyusun draft SRS (pendahuluan, deskripsi umum, fitur sistem, kebutuhan nonfungsional)
 - Membuat Use Case Diagram, ERD, dan RAT
 - Membuat Flow Diagram dan Activity Diagram untuk tiap fitur
+
+### Minggu 11: Pengumpulan SRS Sementara
+- Merampungkan dokumen SRS sementara beserta seluruh diagram analisis per fitur
+- Melakukan revisi dan pengecekan konsistensi isi dokumen SRS
+- Mengumpulkan SRS sementara sebagai acuan implementasi aplikasi
