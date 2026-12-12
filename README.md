@@ -26,3 +26,9 @@ Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack
 - Mengimplementasikan koneksi database (`db.js`) serta *seeder* (`seed.js`) untuk akun default **Clinic Admin** (`admin@pawcare.com`) dengan hashing `bcrypt` dan data awal layanan klinik.
 - Mengimplementasikan seluruh endpoint **Backend REST API** (`server.js`) dengan autentikasi **JWT** (*access token* & *refresh token*), otorisasi berbasis *role* (`admin` & `owner`), serta seluruh aturan validasi bisnis sesuai SRS Bab 3 dan Bab 5.
 - Melakukan pengujian endpoint dasar dan melakukan *commit* ke repository `0215_API_PawCare`.
+
+### Minggu 13 (7 Desember – 13 Desember 2026)
+* Mendaftarkan kelas aplikasi `PawCareApp` pada `AndroidManifest.xml` serta menyimpan konfigurasi lingkungan pengembangan Android Studio (`JDK 25` pada `misc.xml`, `GradleMigrationSettings` pada `gradle.xml`, dan urutan kolom Device Manager pada `deviceManager.xml`).
+* Mengimplementasikan sistem desain dan identitas visual **Material Design 3** melalui penambahan palet warna kustom (`Color.kt`), skala tipografi (`Type.kt`), serta dukungan tema adaptif **Light Mode** dan **Dark Mode** (`Theme.kt`).
+* Mengimplementasikan modul utilitas inti aplikasi yang mencakup pembungkus *state* antarmuka (`UiState.kt`), validasi input pengguna (`Validators.kt` untuk domain email `@gmail.com`, panjang *password*, dan nomor HP numerik), serta fitur ekspor rekam medis ke berkas teks (`TxtExportHelper.kt`).
+* Melakukan *commit* bertahap untuk seluruh konfigurasi dasar, tema antarmuka, dan utilitas inti ke repository `0215_PawCare` (commit `9c1cc71` hingga `a039cda`).
