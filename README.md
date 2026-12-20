@@ -48,3 +48,8 @@ Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack
 * Mengimplementasikan **Repository & Dependency Injection** (`data.repository` & `di`) sebagai penghubung antara lapisan data dengan *presentation layer*:
   * **Repository:** `AuthRepository.kt` (login, register, logout), `PemilikRepository.kt` (profil dan daftar pemilik), `HewanRepository.kt` (CRUD data hewan), `LayananRepository.kt` (CRUD layanan klinik), `ReservasiRepository.kt` (jadwal dan status reservasi), serta `RekamMedisRepository.kt` (riwayat medis).
   * **Dependency Injection:** `AppContainer.kt` (*manual dependency injection*).
+  * Mengimplementasikan **ViewModel & Factory** (`viewmodel`) untuk manajemen *state* antarmuka dan validasi logika bisnis:
+  * **Autentikasi & Pemilik:** `AuthViewModel.kt` (logika autentikasi & validasi), `ProfilViewModel.kt` (pengelolaan profil pemilik), dan `PemilikAdminViewModel.kt` (pencarian & daftar pemilik untuk admin).
+  * **Hewan & Layanan:** `HewanViewModel.kt` (*state management* CRUD hewan) dan `LayananViewModel.kt` (*state management* CRUD layanan).
+  * **Reservasi & Rekam Medis:** `ReservasiOwnerViewModel.kt` (manajemen reservasi pemilik), `ReservasiAdminViewModel.kt` (validasi status reservasi admin), dan `RekamMedisViewModel.kt` (manajemen rekam medis).
+  * **Factory:** `ViewModelFactory.kt` (pendaftaran seluruh *ViewModel*).
