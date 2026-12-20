@@ -32,3 +32,12 @@ Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack
 * Mengimplementasikan sistem desain dan identitas visual **Material Design 3** melalui penambahan palet warna kustom (`Color.kt`), skala tipografi (`Type.kt`), serta dukungan tema adaptif **Light Mode** dan **Dark Mode** (`Theme.kt`).
 * Mengimplementasikan modul utilitas inti aplikasi yang mencakup pembungkus *state* antarmuka (`UiState.kt`), validasi input pengguna (`Validators.kt` untuk domain email `@gmail.com`, panjang *password*, dan nomor HP numerik), serta fitur ekspor rekam medis ke berkas teks (`TxtExportHelper.kt`).
 * Melakukan *commit* bertahap untuk seluruh konfigurasi dasar, tema antarmuka, dan utilitas inti ke repository `0215_PawCare` (commit `9c1cc71` hingga `a039cda`).
+
+### Minggu 14 (14 Desember – 20 Desember 2026)
+* Menambahkan utilitas penyimpanan foto hewan peliharaan ke *internal storage* perangkat (`ImageStorageHelper.kt`).
+* Mendefinisikan pembungkus respons generik API dan *state* data (`ApiResponse`, `Resource` pada `ApiResponse.kt`) serta *enum* peran pengguna (`UserRole.kt`) dan status reservasi klinik (`StatusReservasi.kt`) lengkap dengan *helper* `fromString`.
+* Mengimplementasikan seluruh **Model Data dan Request/Response API** (`data.model`) untuk 5 entitas utama PawCare:
+  * **Pengguna & Autentikasi:** `UserModel.kt`, `UpdateProfilRequest.kt`, `LoginRequest.kt`, `RegisterRequest.kt`, `RefreshRequest.kt`, dan `AuthResponse.kt`.
+  * **Hewan Peliharaan & Layanan Klinik:** `HewanModel.kt`, `HewanRequest.kt`, `LayananModel.kt`, dan `LayananRequest.kt`.
+  * **Reservasi & Rekam Medis:** `ReservasiModel.kt`, `ReservasiRequest.kt`, `UpdateStatusRequest.kt`, `RekamMedisModel.kt`, dan `RekamMedisRequest.kt`.
+* Melakukan *commit* bertahap secara terstruktur untuk lapisan `util` dan seluruh lapisan `data.model` ke repository `0215_PawCare`.
