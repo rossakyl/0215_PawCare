@@ -41,3 +41,7 @@ Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack
   * **Hewan Peliharaan & Layanan Klinik:** `HewanModel.kt`, `HewanRequest.kt`, `LayananModel.kt`, dan `LayananRequest.kt`.
   * **Reservasi & Rekam Medis:** `ReservasiModel.kt`, `ReservasiRequest.kt`, `UpdateStatusRequest.kt`, `RekamMedisModel.kt`, dan `RekamMedisRequest.kt`.
 * Melakukan *commit* bertahap secara terstruktur untuk lapisan `util` dan seluruh lapisan `data.model` ke repository `0215_PawCare`.
+* Mengimplementasikan **Penyimpanan Lokal & Networking** (`data.local` & `data.remote`) untuk mendukung autentikasi JWT dan komunikasi ke REST API:
+  * **Manajemen Sesi & Interceptor:** `TokenManager.kt` (DataStore), `AuthInterceptor.kt` (penyisipan *Bearer token*), dan `TokenAuthenticator.kt` (*refresh token* otomatis).
+  * **Konfigurasi HTTP Client:** `RetrofitClient.kt` (instance Retrofit dan OkHttpClient).
+  * **Definisi Endpoint API:** `AuthApiService.kt`, `PemilikApiService.kt`, `HewanApiService.kt`, `LayananApiService.kt`, `ReservasiApiService.kt`, dan `RekamMedisApiService.kt`.
