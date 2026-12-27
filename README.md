@@ -53,3 +53,21 @@ Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack
   * **Hewan & Layanan:** `HewanViewModel.kt` (*state management* CRUD hewan) dan `LayananViewModel.kt` (*state management* CRUD layanan).
   * **Reservasi & Rekam Medis:** `ReservasiOwnerViewModel.kt` (manajemen reservasi pemilik), `ReservasiAdminViewModel.kt` (validasi status reservasi admin), dan `RekamMedisViewModel.kt` (manajemen rekam medis).
   * **Factory:** `ViewModelFactory.kt` (pendaftaran seluruh *ViewModel*).
+
+### Minggu 15 (21 Desember – 27 Desember 2026)
+* Mengimplementasikan **Komponen UI Reusable** (`ui.components`) untuk menjaga konsistensi desain:
+  * **Input & Aksi:** `PawCareButton.kt` (tombol kustom), `PawCareTextField.kt` (input teks kustom), dan `SearchBarField.kt` (kolom pencarian).
+  * **Status & Feedback:** `StatusBadge.kt` (*badge* status reservasi), `EmptyStateView.kt` (tampilan data kosong), `ErrorStateView.kt` (tampilan *error* dengan tombol coba lagi), dan `ConfirmDeleteDialog.kt` (dialog konfirmasi hapus data).
+* Mengimplementasikan **Rute Navigasi & Bottom Bar** (`ui.navigation`):
+  * `Screen.kt` (definisi seluruh rute navigasi layar).
+  * `OwnerBottomBar.kt` (navigasi bawah peran pemilik) dan `AdminBottomBar.kt` (navigasi bawah peran admin).
+* Mengimplementasikan seluruh **Layar Antarmuka** (`ui.screens`):
+  * **Autentikasi:** `SplashScreen.kt` (pengecekan sesi login), `LoginScreen.kt` (validasi kredensial), dan `RegisterScreen.kt` (validasi email `@gmail.com` & nomor HP).
+  * **Layanan Klinik:** `BerandaOwnerScreen.kt` (katalog & pencarian layanan), `LayananListAdminScreen.kt`, `AddLayananScreen.kt`, dan `EditLayananScreen.kt`.
+  * **Hewan Peliharaan:** `HewanListScreen.kt`, `AddHewanScreen.kt`, `HewanDetailScreen.kt`, dan `EditHewanScreen.kt`.
+  * **Profil & Pemilik:** `ProfilScreen.kt`, `EditProfilScreen.kt`, `PemilikListScreen.kt` (admin), dan `PemilikDetailScreen.kt` (admin).
+  * **Reservasi:** `ReservasiOwnerListScreen.kt`, `CreateReservasiScreen.kt` (validasi tanggal & slot jam), `ReservasiOwnerDetailScreen.kt`, `EditReservasiScreen.kt`, `ReservasiAdminListScreen.kt`, dan `ReservasiAdminDetailScreen.kt` (validasi status reservasi).
+  * **Rekam Medis:** `RekamMedisListScreen.kt`, `RekamMedisDetailScreen.kt` (ekspor TXT), `AddRekamMedisScreen.kt`, dan `EditRekamMedisScreen.kt`.
+* Menghubungkan **Navigasi Utama & Entry Point Aplikasi**:
+  * `PawCareNavHost.kt` (penghubung seluruh alur dan rute navigasi).
+  * `PawCareApp.kt` (inisialisasi `AppContainer`) dan `MainActivity.kt` (integrasi `NavHost`).
