@@ -1,5 +1,6 @@
 ﻿package com.example.pawcare.ui.screens.auth
 
+import android.util.Patterns
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,6 +51,9 @@ fun RegisterScreen(
     var password by remember { mutableStateOf("") }
     var konfirmasiPassword by remember { mutableStateOf("") }
 
+    // State pesan error lokal untuk validasi Nama & Email
+    var namaError by remember { mutableStateOf<String?>(null) }
+    var emailError by remember { mutableStateOf<String?>(null) }
     val registerState by authViewModel.registerState.collectAsState()
 
     LaunchedEffect(registerState) {
@@ -89,18 +93,31 @@ fun RegisterScreen(
         ) {
             PawCareTextField(
                 value = nama,
-                onValueChange = { nama = it },
+                onValueChange = { input ->
+                    // Hanya mengizinkan huruf dan spasi (angka tidak bisa diketik)
+                    if (input.all { it.isLetter() || it.isWhitespace() }) {
+                        nama = input
+                        namaError = null
+                    } else {
+                        namaError = "Nama lengkap hanya boleh berisi huruf dan spasi"
+                    }
+                },
                 label = "Nama Lengkap",
-                placeholder = "Minimal 3 karakter"
+                placeholder = "Minimal 3 karakter (tanpa angka)",
+                errorMessage = namaError
             )
             Spacer(modifier = Modifier.height(14.dp))
 
             PawCareTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    emailError = null // Reset error saat user mengetik ulang
+                },
                 label = "Email",
-                placeholder = "contoh@email.com",
-                keyboardType = KeyboardType.Email
+                placeholder = "contoh@gmail.com",
+                keyboardType = KeyboardType.Email,
+                errorMessage = emailError
             )
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -145,7 +162,25 @@ fun RegisterScreen(
             PawCareButton(
                 text = "Daftar",
                 onClick = {
-                    authViewModel.register(nama, email, noHp, password, konfirmasiPassword)
+                    // Validasi Nama & Email sebelum memanggil authViewModel.register
+                    val trimmedNama = nama.trim()
+                    val trimmedEmail = email.trim().lowercase()
+
+                    var isValid = true
+
+                    if (trimmedNama.length < 3 || !trimmedNama.matches(Regex("^[a-zA-Z\\s]+$"))) {
+                        namaError = "Nama minimal 3 karakter dan tidak boleh mengandung angka"
+                        isValid = false
+                    }
+
+                    if (!Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() || !trimmedEmail.endsWith("@gmail.com")) {
+                        emailError = "Email harus menggunakan domain @gmail.com"
+                        isValid = false
+                    }
+
+                    if (isValid) {
+                        authViewModel.register(trimmedNama, trimmedEmail, noHp.trim(), password, konfirmasiPassword)
+                    }
                 },
                 isLoading = registerState is UiState.Loading,
                 modifier = Modifier.fillMaxWidth()
