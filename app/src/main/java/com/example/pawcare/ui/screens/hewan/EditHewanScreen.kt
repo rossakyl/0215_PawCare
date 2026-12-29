@@ -68,6 +68,7 @@ fun EditHewanScreen(
     var beratText by remember { mutableStateOf("") }
     var photoPath by remember { mutableStateOf<String?>(null) }
     var initialized by remember { mutableStateOf(false) }
+    var namaError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(hewan) {
         if (hewan != null && !initialized) {
@@ -169,8 +170,18 @@ fun EditHewanScreen(
 
             PawCareTextField(
                 value = nama,
-                onValueChange = { nama = it },
-                label = "Nama Hewan *"
+                onValueChange = { input ->
+                    // Hanya mengizinkan huruf dan spasi (angka/simbol ditolak)
+                    if (input.all { it.isLetter() || it.isWhitespace() }) {
+                        nama = input
+                        namaError = null
+                    } else {
+                        namaError = "Nama hewan hanya boleh berisi huruf dan spasi"
+                    }
+                },
+                label = "Nama Hewan *",
+                placeholder = "Contoh: Mochi (tanpa angka/simbol)",
+                errorMessage = namaError
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -204,6 +215,12 @@ fun EditHewanScreen(
             PawCareButton(
                 text = "Simpan Perubahan",
                 onClick = {
+                    val trimmedNama = nama.trim()
+                    if (trimmedNama.isBlank() || !trimmedNama.matches(Regex("^[a-zA-Z\\s]+$"))) {
+                        namaError = "Nama hewan wajib diisi dan hanya boleh berisi huruf"
+                        return@PawCareButton
+                    }
+
                     val umur = umurText.toIntOrNull()
                     val berat = beratText.replace(",", ".").toDoubleOrNull()
                     hewanViewModel.updateHewan(hewanId, nama, jenis, umur, berat, photoPath)
