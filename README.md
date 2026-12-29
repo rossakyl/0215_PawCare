@@ -71,3 +71,14 @@ Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack
 * Menghubungkan **Navigasi Utama & Entry Point Aplikasi**:
   * `PawCareNavHost.kt` (penghubung seluruh alur dan rute navigasi).
   * `PawCareApp.kt` (inisialisasi `AppContainer`) dan `MainActivity.kt` (integrasi `NavHost`).
+
+  ## Minggu 16 (28 Desember 2026 – 30 Desember 2026)
+
+* Memperketat **Validasi Input Form** pada layar autentikasi, profil, dan data hewan:
+  * **Autentikasi:** `RegisterScreen.kt` (pembatasan input nama lengkap hanya huruf dan spasi serta kewajiban domain email `@gmail.com`).
+  * **Profil & Pemilik:** `EditProfilScreen.kt` (penambahan validasi nama lengkap tanpa angka/simbol, minimal 3 karakter huruf).
+  * **Hewan Peliharaan:** `AddHewanScreen.kt` dan `EditHewanScreen.kt` (validasi input nama hewan hanya huruf dan spasi beserta pesan *error* langsung pada *text field*).
+* Menyeragamkan **Format Tanggal & Jam (WIB)** serta validasi **Slot Jam Real-Time** pada modul **Reservasi** (`ui.screens.reservasi`):
+  * **Utilitas Tanggal & Jam:** Penambahan fungsi *helper* internal `formatTanggalIndo` dan `formatJamSingkat` untuk mengonversi *ISO-8601 UTC string* ke format lokal Indonesia (WIB / UTC+7), serta `normalizeToApiDate` untuk menjaga format `yyyy-MM-dd` saat pengiriman ulang ke API.
+  * **Tampilan Reservasi:** `ReservasiOwnerDetailScreen.kt` (penerapan format tanggal/jam rapi dan pembaruan tampilan *Card* putih bersih dengan sudut `20.dp` dan *border* tipis) serta `ReservasiOwnerListScreen.kt` (penerapan format tanggal dan jam yang konsisten).
+  * **Validasi Jadwal Real-Time:** `EditReservasiScreen.kt` (penambahan *helper* internal `isSlotPassed` untuk menonaktifkan slot jam yang sudah lewat pada hari ini dan reset jam otomatis saat ganti tanggal) serta `CreateReservasiScreen.kt` (penerapan validasi `isSlotPassed`, format tanggal `formatTanggalIndo`, dan kewajiban memilih slot jam sebelum mengirim reservasi).
