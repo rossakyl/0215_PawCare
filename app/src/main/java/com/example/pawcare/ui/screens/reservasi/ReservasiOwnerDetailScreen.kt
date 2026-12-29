@@ -1,6 +1,7 @@
 ﻿package com.example.pawcare.ui.screens.reservasi
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +48,36 @@ import com.example.pawcare.ui.components.StatusBadge
 import com.example.pawcare.ui.screens.layanan.formatRupiah
 import com.example.pawcare.util.UiState
 import com.example.pawcare.viewmodel.reservasi.ReservasiOwnerViewModel
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+// Helper internal untuk memformat ISO UTC string (mis. 2026-12-28T17:00:00.000Z) ke tanggal Indonesia
+internal fun formatTanggalIndo(rawDate: String?): String {
+    if (rawDate.isNullOrBlank()) return "-"
+    return try {
+        val outputFormat = SimpleDateFormat("dd MMM yyyy", Locale("id", "ID"))
+        val parsedDate = if (rawDate.contains("T") && rawDate.endsWith("Z")) {
+            val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            outputFormat.timeZone = TimeZone.getDefault() // Otomatis konversi ke WIB
+            isoFormat.parse(rawDate)
+        } else {
+            val simpleFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            simpleFormat.parse(rawDate.take(10))
+        }
+        if (parsedDate != null) outputFormat.format(parsedDate) else rawDate.substringBefore("T")
+    } catch (e: Exception) {
+        rawDate.substringBefore("T")
+    }
+}
+
+// Helper internal untuk memformat jam (mis. 09:00:00 -> 09:00 WIB)
+internal fun formatJamSingkat(rawTime: String?): String {
+    if (rawTime.isNullOrBlank()) return "-"
+    return "${rawTime.take(5)} WIB"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,9 +129,13 @@ fun ReservasiOwnerDetailScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background, // Menyatukan latar belakang
         topBar = {
             TopAppBar(
-                title = { Text("Detail Reservasi") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
+                title = { Text("Detail Reservasi", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -131,10 +168,15 @@ fun ReservasiOwnerDetailScreen(
             ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface // Card putih bersih (hilangkan warna keunguan)
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), // Border tipis modern
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
@@ -149,20 +191,20 @@ fun ReservasiOwnerDetailScreen(
                             )
                             StatusBadge(status = reservasi.status)
                         }
-                        HorizontalDivider()
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         ReservasiInfoRow("Hewan", "${reservasi.nama_hewan ?: "-"} (${reservasi.jenis_hewan ?: "-"})")
-                        HorizontalDivider()
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         ReservasiInfoRow("Layanan", reservasi.nama_layanan ?: "-")
-                        HorizontalDivider()
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         ReservasiInfoRow(
                             "Estimasi Tarif",
                             reservasi.estimasi_tarif?.let { formatRupiah(it) } ?: "-"
                         )
-                        HorizontalDivider()
-                        ReservasiInfoRow("Tanggal", reservasi.tanggal)
-                        HorizontalDivider()
-                        ReservasiInfoRow("Jam", reservasi.jam)
-                        HorizontalDivider()
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        ReservasiInfoRow("Tanggal", formatTanggalIndo(reservasi.tanggal)) // Format rapi WIB
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) // [DIUBAH]
+                        ReservasiInfoRow("Jam", formatJamSingkat(reservasi.jam)) // Format singkat + WIB
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) // [D
                         Column {
                             Text(
                                 text = "Keluhan",
@@ -216,7 +258,8 @@ internal fun ReservasiInfoRow(label: String, value: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
