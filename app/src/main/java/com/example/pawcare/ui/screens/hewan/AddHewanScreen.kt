@@ -66,6 +66,9 @@ fun AddHewanScreen(
     var beratText by remember { mutableStateOf("") }
     var savedPhotoPath by remember { mutableStateOf<String?>(null) }
 
+    // State pesan error lokal untuk validasi Nama Hewan
+    var namaError by remember { mutableStateOf<String?>(null) }
+
     val jenisPresets = listOf("Kucing", "Anjing", "Kelinci", "Burung", "Hamster")
     val actionState by hewanViewModel.actionState.collectAsState()
 
@@ -157,11 +160,19 @@ fun AddHewanScreen(
 
             PawCareTextField(
                 value = nama,
-                onValueChange = { nama = it },
+                onValueChange = { input ->
+                    // Hanya mengizinkan huruf dan spasi (angka/simbol ditolak)
+                    if (input.all { it.isLetter() || it.isWhitespace() }) {
+                        nama = input
+                        namaError = null
+                    } else {
+                        namaError = "Nama hewan hanya boleh berisi huruf dan spasi"
+                    }
+                },
                 label = "Nama Hewan *",
-                placeholder = "Contoh: Mochi"
+                placeholder = "Contoh: Mochi (tanpa angka/simbol)",
+                errorMessage = namaError
             )
-
             Spacer(modifier = Modifier.height(14.dp))
 
             PawCareTextField(
@@ -211,6 +222,12 @@ fun AddHewanScreen(
             PawCareButton(
                 text = "Simpan Hewan",
                 onClick = {
+                    val trimmedNama = nama.trim()
+                    if (trimmedNama.isBlank() || !trimmedNama.matches(Regex("^[a-zA-Z\\s]+$"))) {
+                        namaError = "Nama hewan wajib diisi dan hanya boleh berisi huruf"
+                        return@PawCareButton
+                    }
+
                     val umur = umurText.toIntOrNull()
                     val berat = beratText.replace(",", ".").toDoubleOrNull()
                     hewanViewModel.createHewan(nama, jenis, umur, berat, savedPhotoPath)
