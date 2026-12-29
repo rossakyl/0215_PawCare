@@ -76,7 +76,7 @@ fun CreateReservasiScreen(
     var selectedHewanId by remember { mutableIntStateOf(-1) }
     var selectedLayananId by remember { mutableIntStateOf(initialLayananId) }
     var tanggal by remember { mutableStateOf("") }
-    var jam by remember { mutableStateOf("09:00") }
+    var jam by remember { mutableStateOf("") }
     var keluhan by remember { mutableStateOf("") }
 
     var hewanExpanded by remember { mutableStateOf(false) }
@@ -116,6 +116,10 @@ fun CreateReservasiScreen(
                             timeZone = TimeZone.getTimeZone("UTC")
                         }
                         tanggal = sdf.format(Date(millis))
+                        // [BARU] Reset jam jika slot terpilih sudah lewat pada tanggal baru (hari ini)
+                        if (jam.isNotBlank() && isSlotPassed(tanggal, jam)) {
+                            jam = ""
+                        }
                     }
                     showDatePicker = false
                 }) {
@@ -232,10 +236,10 @@ fun CreateReservasiScreen(
 
             Box(modifier = Modifier.fillMaxWidth()) {
                 PawCareTextField(
-                    value = tanggal,
+                    value = if (tanggal.isNotBlank()) formatTanggalIndo(tanggal) else "", // Tampilkan format rapi (mis. 29 Des 2026)
                     onValueChange = {},
                     label = "Tanggal Kunjungan *",
-                    placeholder = "YYYY-MM-DD",
+                    placeholder = "Pilih tanggal kunjungan",
                     readOnly = true,
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }) {
@@ -262,9 +266,11 @@ fun CreateReservasiScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 jamPresets.forEach { slot ->
+                    val passed = isSlotPassed(tanggal, slot)
                     FilterChip(
                         selected = jam == slot,
                         onClick = { jam = slot },
+                        enabled = !passed, // Nonaktifkan slot yang sudah lewat
                         label = { Text(slot) }
                     )
                 }
@@ -286,6 +292,10 @@ fun CreateReservasiScreen(
             PawCareButton(
                 text = "Kirim Reservasi",
                 onClick = {
+                    if (jam.isBlank()) {
+                        Toast.makeText(context, "Pilih jam kunjungan yang tersedia", Toast.LENGTH_SHORT).show()
+                        return@PawCareButton
+                    }
                     reservasiViewModel.createReservasi(
                         hewanId = selectedHewanId,
                         layananId = selectedLayananId,
