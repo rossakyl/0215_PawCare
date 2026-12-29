@@ -44,9 +44,46 @@ import com.example.pawcare.ui.components.PawCareTextField
 import com.example.pawcare.util.UiState
 import com.example.pawcare.viewmodel.reservasi.ReservasiOwnerViewModel
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+
+// Helper untuk mengonversi ISO UTC string menjadi format "yyyy-MM-dd" sesuai waktu lokal (WIB)
+private fun normalizeToApiDate(rawDate: String?): String {
+    if (rawDate.isNullOrBlank()) return ""
+    return try {
+        val apiFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        if (rawDate.contains("T") && rawDate.endsWith("Z")) {
+            val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            apiFormat.timeZone = TimeZone.getDefault()
+            val parsed = isoFormat.parse(rawDate)
+            if (parsed != null) apiFormat.format(parsed) else rawDate.substringBefore("T")
+        } else {
+            rawDate.take(10)
+        }
+    } catch (e: Exception) {
+        rawDate.substringBefore("T")
+    }
+}
+
+// Helper untuk mengecek apakah slot jam sudah lewat jika tanggal yang dipilih adalah hari ini
+internal fun isSlotPassed(selectedDate: String, slot: String): Boolean {
+    val todayApi = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    if (selectedDate != todayApi) return false
+
+    val parts = slot.split(":")
+    val slotHour = parts.getOrNull(0)?.toIntOrNull() ?: return false
+    val slotMinute = parts.getOrNull(1)?.toIntOrNull() ?: 0
+
+    val now = Calendar.getInstance()
+    val nowHour = now.get(Calendar.HOUR_OF_DAY)
+    val nowMinute = now.get(Calendar.MINUTE)
+
+    return slotHour < nowHour || (slotHour == nowHour && slotMinute <= nowMinute)
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -71,7 +108,7 @@ fun EditReservasiScreen(
 
     LaunchedEffect(reservasi) {
         if (reservasi != null && !initialized) {
-            tanggal = reservasi.tanggal
+            tanggal = normalizeToApiDate(reservasi.tanggal)
             jam = reservasi.jam.take(5)
             keluhan = reservasi.keluhan
             initialized = true
@@ -104,6 +141,9 @@ fun EditReservasiScreen(
                             timeZone = TimeZone.getTimeZone("UTC")
                         }
                         tanggal = sdf.format(Date(millis))
+                        if (jam.isNotBlank() && isSlotPassed(tanggal, jam)) {
+                            jam = ""
+                        }
                     }
                     showDatePicker = false
                 }) {
@@ -144,7 +184,7 @@ fun EditReservasiScreen(
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 PawCareTextField(
-                    value = tanggal,
+                    value = formatTanggalIndo(tanggal),
                     onValueChange = {},
                     label = "Tanggal Kunjungan *",
                     readOnly = true,
@@ -173,9 +213,11 @@ fun EditReservasiScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 jamPresets.forEach { slot ->
+                    val passed = isSlotPassed(tanggal, slot)
                     FilterChip(
                         selected = jam == slot,
                         onClick = { jam = slot },
+                        enabled = !passed, // Nonaktifkan slot yang sudah lewat
                         label = { Text(slot) }
                     )
                 }
@@ -196,6 +238,11 @@ fun EditReservasiScreen(
             PawCareButton(
                 text = "Simpan Perubahan",
                 onClick = {
+                    // Validasi jika user belum memilih jam setelah ganti ke hari ini
+                    if (jam.isBlank()) {
+                        Toast.makeText(context, "Pilih jam kunjungan yang tersedia", Toast.LENGTH_SHORT).show()
+                        return@PawCareButton
+                    }
                     reservasiViewModel.updateReservasi(reservasiId, tanggal, jam, keluhan)
                 },
                 isLoading = actionState is UiState.Loading,
