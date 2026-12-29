@@ -47,6 +47,8 @@ fun EditProfilScreen(
     var nama by remember { mutableStateOf("") }
     var noHp by remember { mutableStateOf("") }
     var initialized by remember { mutableStateOf(false) }
+    // State pesan error lokal untuk validasi Nama
+    var namaError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(currentUser) {
         if (currentUser != null && !initialized) {
@@ -95,10 +97,19 @@ fun EditProfilScreen(
         ) {
             PawCareTextField(
                 value = nama,
-                onValueChange = { nama = it },
-                label = "Nama Lengkap *"
+                onValueChange = { input ->
+                    // Hanya mengizinkan huruf dan spasi (angka tidak bisa diketik)
+                    if (input.all { it.isLetter() || it.isWhitespace() }) {
+                        nama = input
+                        namaError = null
+                    } else {
+                        namaError = "Nama lengkap hanya boleh berisi huruf dan spasi"
+                    }
+                },
+                label = "Nama Lengkap *",
+                placeholder = "Minimal 3 karakter (tanpa angka)", // [BARU]
+                errorMessage = namaError // [BARU]
             )
-
             Spacer(modifier = Modifier.height(14.dp))
 
             PawCareTextField(
@@ -123,7 +134,16 @@ fun EditProfilScreen(
 
             PawCareButton(
                 text = "Simpan Perubahan",
-                onClick = { profilViewModel.updateProfil(nama, noHp) },
+                onClick = {
+                    // [BARU] Validasi Nama sebelum mengirim perubahan ke ViewModel
+                    val trimmedNama = nama.trim()
+                    if (trimmedNama.length < 3 || !trimmedNama.matches(Regex("^[a-zA-Z\\s]+$"))) {
+                        namaError = "Nama minimal 3 karakter dan tidak boleh mengandung angka"
+                        return@PawCareButton
+                    }
+
+                    profilViewModel.updateProfil(trimmedNama, noHp.trim()) // [DIUBAH]
+                },
                 isLoading = actionState is UiState.Loading,
                 modifier = Modifier.fillMaxWidth()
             )
