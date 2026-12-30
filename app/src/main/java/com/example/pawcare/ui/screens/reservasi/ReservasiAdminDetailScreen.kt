@@ -144,9 +144,9 @@ fun ReservasiAdminDetailScreen(
                             reservasi.estimasi_tarif?.let { formatRupiah(it) } ?: "-"
                         )
                         HorizontalDivider()
-                        ReservasiInfoRow("Tanggal", reservasi.tanggal)
+                        ReservasiInfoRow("Tanggal", formatTanggalIndo(reservasi.tanggal))
                         HorizontalDivider()
-                        ReservasiInfoRow("Jam", reservasi.jam)
+                        ReservasiInfoRow("Jam", reservasi.jam.take(5))
                         HorizontalDivider()
                         Column {
                             Text(
