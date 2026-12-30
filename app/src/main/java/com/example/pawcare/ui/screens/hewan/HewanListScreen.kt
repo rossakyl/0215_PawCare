@@ -15,12 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Vaccines
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +34,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -38,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,6 +59,13 @@ import com.example.pawcare.ui.navigation.Screen
 import com.example.pawcare.util.UiState
 import com.example.pawcare.viewmodel.hewan.HewanViewModel
 import java.io.File
+
+// Data class untuk item panduan horizontal
+private data class PanduanHewanItem(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,21 +134,165 @@ fun HewanListScreen(
                             subtitle = "Tekan tombol + di kanan bawah untuk menambahkan hewan peliharaan"
                         )
                     } else {
+                        // Hitung ringkasan jumlah hewan
+                        val totalHewan = state.data.size
+                        val totalAnjing = state.data.count { it.jenis.equals("Anjing", ignoreCase = true) }
+                        val totalKucing = state.data.count { it.jenis.equals("Kucing", ignoreCase = true) }
+                        val totalLainnya = totalHewan - totalAnjing - totalKucing
+
                         LazyColumn(
                             contentPadding = PaddingValues(bottom = 80.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            // Summary Card di atas daftar hewan
+                            item {
+                                HewanInlineSummary(
+                                    total = totalHewan,
+                                    anjing = totalAnjing,
+                                    kucing = totalKucing,
+                                    lainnya = totalLainnya
+                                )
+                            }
+
                             items(state.data, key = { it.id }) { hewan ->
                                 HewanCardItem(
                                     hewan = hewan,
                                     onClick = { onNavigateToDetail(hewan.id) }
                                 )
                             }
+
+                            item {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Panduan Singkat",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                PanduanHorizontalRow()
+                            }
                         }
                     }
                 }
                 is UiState.Idle -> Unit
             }
+        }
+    }
+}
+
+// Komponen Ringkasan Hewan
+@Composable
+private fun HewanInlineSummary(
+    total: Int,
+    anjing: Int,
+    kucing: Int,
+    lainnya: Int
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "$total Peliharaan",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (anjing > 0) InlineStatChip(label = "Anjing: $anjing")
+            if (kucing > 0) InlineStatChip(label = "Kucing: $kucing")
+            if (lainnya > 0) InlineStatChip(label = "Lainnya: $lainnya")
+        }
+    }
+}
+
+@Composable
+private fun InlineStatChip(label: String) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.primaryContainer
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
+}
+
+// +++ DITAMBAHKAN: Baris kartu panduan horizontal (LazyRow)
+@Composable
+private fun PanduanHorizontalRow() {
+    val panduanList = listOf(
+        PanduanHewanItem(
+            title = "Makan & Minum",
+            subtitle = "Pastikan nafsu makan normal setiap hari",
+            icon = Icons.Default.CheckCircleOutline
+        ),
+        PanduanHewanItem(
+            title = "Berat Badan",
+            subtitle = "Pantau berat badan secara rutin",
+            icon = Icons.Default.MonitorWeight
+        ),
+        PanduanHewanItem(
+            title = "Jadwal Vaksin",
+            subtitle = "Lakukan vaksinasi berkala 3–6 bulan",
+            icon = Icons.Default.Vaccines
+        ),
+        PanduanHewanItem(
+            title = "Kebersihan Bulu",
+            subtitle = "Cek kulit tidak kemerahan atau rontok",
+            icon = Icons.Default.Lightbulb
+        )
+    )
+
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(end = 8.dp)
+    ) {
+        items(panduanList) { item ->
+            PanduanMiniCard(item = item)
+        }
+    }
+}
+
+@Composable
+private fun PanduanMiniCard(item: PanduanHewanItem) {
+    Card(
+        modifier = Modifier.width(160.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = item.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = item.subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
+            )
         }
     }
 }
