@@ -1,6 +1,20 @@
 # PawCare
 Aplikasi Reservasi dan Rekam Medis Klinik Hewan Berbasis Android (Kotlin Jetpack Compose)
 
+## Fitur Utama
+
+Aplikasi mendukung 2 peran pengguna (**Pet Owner** dan **Clinic Admin**) dengan 5 fitur CRUDS utama:
+
+| Fitur / Modul | Peran Pengguna | Operasi | Deskripsi & Kemampuan |
+| :--- | :--- | :--- | :--- |
+| **Autentikasi** | Pet Owner & Admin | **C, R** | Registrasi akun pemilik hewan, login, pengecekan sesi otomatis (*Splash Screen*), dan logout. |
+| **Layanan Klinik** | Pet Owner & Admin | **CRUDS** | Menampilkan katalog dan pencarian layanan klinik (Owner); mengelola data layanan beserta estimasi tarif (Admin). |
+| **Hewan Peliharaan** | Pet Owner | **CRUD** | Menambah, melihat daftar/detail, memperbarui, dan menghapus data hewan peliharaan beserta fotonya. |
+| **Profil & Pemilik** | Pet Owner & Admin | **R, U** | Melihat dan memperbarui data profil pribadi (Owner); memantau daftar serta detail pemilik hewan (Admin). |
+| **Reservasi** | Pet Owner & Admin | **CRUDS** | Mengajukan, melihat, mencari, mengubah, dan membatalkan jadwal kunjungan (Owner); mengelola daftar serta memperbarui status reservasi (Admin). |
+| **Rekam Medis** | Pet Owner & Admin | **CRUDS** | Melihat riwayat, pencarian, dan detail rekam medis beserta ekspor **TXT** (Owner/Admin); menambahkan data rekam medis baru (Admin). |
+
+
 ## Progress Mingguan
 
 ### Minggu 9: Penentuan Ide, Analisis Awal, dan Setup Project
