@@ -45,6 +45,7 @@ import com.example.pawcare.ui.components.SearchBarField
 import com.example.pawcare.ui.navigation.AdminBottomBar
 import com.example.pawcare.ui.navigation.OwnerBottomBar
 import com.example.pawcare.ui.navigation.Screen
+import com.example.pawcare.ui.screens.reservasi.formatTanggalIndo
 import com.example.pawcare.util.UiState
 import com.example.pawcare.viewmodel.auth.AuthViewModel
 import com.example.pawcare.viewmodel.rekam_medis.RekamMedisViewModel
@@ -191,7 +192,7 @@ private fun RekamMedisCardItem(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Tanggal: ${item.tanggal ?: "-"}",
+                    text = "Tanggal: ${formatTanggalIndo(item.tanggal)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
