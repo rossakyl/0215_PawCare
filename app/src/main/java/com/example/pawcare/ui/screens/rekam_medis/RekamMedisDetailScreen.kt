@@ -41,6 +41,7 @@ import com.example.pawcare.ui.components.ConfirmDeleteDialog
 import com.example.pawcare.ui.components.EmptyStateView
 import com.example.pawcare.ui.components.PawCareButton
 import com.example.pawcare.ui.components.PawCareOutlinedButton
+import com.example.pawcare.ui.screens.reservasi.formatTanggalIndo
 import com.example.pawcare.util.TxtExportHelper
 import com.example.pawcare.util.UiState
 import com.example.pawcare.viewmodel.auth.AuthViewModel
@@ -146,7 +147,10 @@ fun RekamMedisDetailScreen(
                         HorizontalDivider()
                         MedisRow("ID Reservasi", "#${item.reservasi_id}")
                         HorizontalDivider()
-                        MedisRow("Tanggal & Jam", "${item.tanggal ?: "-"} • ${item.jam ?: "-"}")
+                        MedisRow(
+                            "Tanggal & Jam",
+                            "${formatTanggalIndo(item.tanggal)} • ${item.jam?.take(5) ?: "-"}"
+                        )
                         HorizontalDivider()
                         MedisRow("Pemilik", item.nama_pemilik ?: "-")
                         HorizontalDivider()
