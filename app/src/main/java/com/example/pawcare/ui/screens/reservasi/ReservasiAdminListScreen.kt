@@ -168,7 +168,7 @@ private fun ReservasiAdminCard(
             )
 
             Text(
-                text = "Jadwal: ${reservasi.tanggal} • Pukul ${reservasi.jam}",
+                text = "Jadwal: ${formatTanggalIndo(reservasi.tanggal)} • Pukul ${reservasi.jam.take(5)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
